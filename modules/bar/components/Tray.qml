@@ -90,6 +90,9 @@ Rectangle {
                         if (title.includes("insync") || id.includes("insync") || iconName.includes("insync")) {
                             return googleDriveIcon;
                         }
+                        if (id.includes("telegram")) {
+                            return telegramIcon;
+                        }
                         return defaultIcon;
                     }
 
@@ -100,6 +103,16 @@ Rectangle {
                             color: Foundations.palette.base05
                             font.pointSize: root.iconSize  // Use consistent icon size
                             text: "add_to_drive"  // Material Design Google Drive icon
+                        }
+                    }
+
+                    Component {
+                        id: telegramIcon
+
+                        TelegramIcon {
+                            height: Foundations.font.size.l
+                            iconName: trayItem.modelData.icon
+                            width: Foundations.font.size.l
                         }
                     }
 
