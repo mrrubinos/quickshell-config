@@ -105,6 +105,8 @@ Rectangle {
                     asynchronous: true
                     cache: false
                     fillMode: Image.PreserveAspectCrop
+                    sourceSize.height: root.imageDimension * Screen.devicePixelRatio
+                    sourceSize.width: root.imageDimension * Screen.devicePixelRatio
                     source: Qt.resolvedUrl(root.notification.image)
                 }
             }
