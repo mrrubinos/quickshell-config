@@ -3,9 +3,9 @@ pragma ComponentBehavior: Bound
 import qs.services
 import qs.ds
 import QtQuick
-import QtQuick.Effects
+import QtQuick.Shapes
 
-Item {
+Shape {
     id: root
 
     required property Item bar
@@ -13,32 +13,23 @@ Item {
     required property int radius
 
     anchors.fill: parent
+    preferredRendererType: Shape.CurveRenderer
 
-    Rectangle {
-        anchors.fill: parent
-        color: Qt.alpha(Foundations.palette.base01, 0.95)
-        layer.enabled: true
+    ShapePath {
+        fillColor: Qt.alpha(Foundations.palette.base01, 0.95)
+        fillRule: ShapePath.OddEvenFill
+        strokeWidth: -1
 
-        layer.effect: MultiEffect {
-            maskEnabled: true
-            maskInverted: true
-            maskSource: mask
-            maskSpreadAtMin: 1
-            maskThresholdMin: 0.5
+        PathRectangle {
+            height: root.height
+            width: root.width
         }
-    }
-    Item {
-        id: mask
-
-        anchors.fill: parent
-        layer.enabled: true
-        visible: false
-
-        Rectangle {
-            anchors.fill: parent
-            anchors.margins: root.margin
-            anchors.topMargin: root.bar.implicitHeight
+        PathRectangle {
+            height: root.height - root.bar.implicitHeight - root.margin
             radius: root.radius
+            width: root.width - root.margin * 2
+            x: root.margin
+            y: root.bar.implicitHeight
         }
     }
 }
