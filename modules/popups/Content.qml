@@ -37,6 +37,11 @@ Item {
             }
         }
         Popout {
+            name: "mrdrive"
+            sourceComponent: MrDrive {
+            }
+        }
+        Popout {
             name: "bluetooth"
 
             sourceComponent: Bluetooth {

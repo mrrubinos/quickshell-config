@@ -13,6 +13,7 @@ Singleton {
     property alias excludedDesktops: excludedDesktopsAdapter.excludedApps
     property alias emojis: emojisAdapter.emojis
     property alias binds: bindsAdapter.binds
+    property alias mrdriveEnabled: featuresAdapter.mrdrive
 
     property FileView commandsFile: FileView {
         path: `${Quickshell.shellDir}/commands.json`
@@ -56,6 +57,17 @@ Singleton {
             id: excludedDesktopsAdapter
 
             property var excludedApps: []
+        }
+    }
+
+    property FileView featuresFile: FileView {
+        path: `${Quickshell.shellDir}/features.json`
+        watchChanges: true
+
+        JsonAdapter {
+            id: featuresAdapter
+
+            property bool mrdrive: false
         }
     }
 

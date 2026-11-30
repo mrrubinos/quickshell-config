@@ -186,6 +186,42 @@ Rectangle {
             }
         }
 
+        WrappedLoader {
+            name: "mrdrive"
+            active: MrDrive.enabled
+
+            sourceComponent: ClickableIcon {
+                onClicked: MrDrive.trigger([])
+
+                MaterialFontIcon {
+                    animate: true
+                    color: {
+                        if (MrDrive.hasProblem)
+                            return Foundations.palette.base08;
+                        if (MrDrive.syncing)
+                            return Foundations.palette.base0A;
+                        if (MrDrive.state === "stopped")
+                            return Foundations.palette.base04;
+                        return root.colour;
+                    }
+                    text: MrDrive.statusIcon
+
+                    Behavior on color {
+                        BasicColorAnimation { }
+                    }
+
+                    SequentialAnimation on opacity {
+                        alwaysRunToEnd: true
+                        loops: Animation.Infinite
+                        running: MrDrive.syncing
+
+                        BasicNumberAnimation { from: 1.0; to: 0.4; duration: Foundations.duration.slow }
+                        BasicNumberAnimation { from: 0.4; to: 1.0; duration: Foundations.duration.slow }
+                    }
+                }
+            }
+        }
+
         // Bluetooth section
         WrappedLoader {
             name: "bluetooth"

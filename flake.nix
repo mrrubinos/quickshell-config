@@ -92,6 +92,7 @@
               interactiveCommandsPath ? null,
               stylix ? null,
               excludedAppsPath ? null,
+              mrdrivePackage ? null,
             }:
             pkgs.stdenv.mkDerivation rec {
               pname = "quickshell-config";
@@ -198,6 +199,8 @@
                     ''
                 }
 
+                echo '${builtins.toJSON { mrdrive = mrdrivePackage != null; }}' > $configDir/features.json
+
                 # Create wrapper scripts
                 mkdir -p $out/bin
 
@@ -212,12 +215,15 @@
                   --add-flags "--config qsc" \
                   --prefix QML2_IMPORT_PATH : "${quickshellPkg}/lib/qt-6/qml" \
                   --prefix PATH : "${
-                    pkgs.lib.makeBinPath [
-                      pkgs.cliphist
-                      pkgs.wl-clipboard
-                      pkgs.wtype
-                      pkgs.pulseaudio
-                    ]
+                    pkgs.lib.makeBinPath (
+                      [
+                        pkgs.cliphist
+                        pkgs.wl-clipboard
+                        pkgs.wtype
+                        pkgs.pulseaudio
+                      ]
+                      ++ pkgs.lib.optional (mrdrivePackage != null) mrdrivePackage
+                    )
                   }" \
                   --prefix XDG_DATA_DIRS : "$out/share:${pkgs.material-symbols}/share" \
                   --prefix XDG_CONFIG_DIRS : "$out/etc/xdg"
@@ -291,6 +297,21 @@
             interactiveCommandsPath = mkPath "Path to interactive-commands.json (calculator, bash, base64).";
             excludedAppsPath = mkPath "Path to excluded-apps.json (desktop entries hidden from the launcher).";
 
+            mrdrive = {
+              enable = lib.mkEnableOption "the mrdrive Google Drive sync status icon in the bar";
+
+              package = lib.mkOption {
+                type = lib.types.nullOr lib.types.package;
+                default = config.services.mrdrive.package or null;
+                defaultText = lib.literalExpression "config.services.mrdrive.package or null";
+                description = ''
+                  The mrdrive package that provides the `mrdrive` client.
+                  Defaults to the package of the mrdrive Home Manager module
+                  when that module is imported.
+                '';
+              };
+            };
+
             stylix = lib.mkOption {
               type = lib.types.nullOr (lib.types.attrsOf lib.types.anything);
               default = null;
@@ -316,11 +337,19 @@
                   excludedAppsPath
                   stylix
                   ;
+                mrdrivePackage = if cfg.mrdrive.enable then cfg.mrdrive.package else null;
               };
             };
           };
 
           config = lib.mkIf cfg.enable {
+            assertions = [
+              {
+                assertion = !cfg.mrdrive.enable || cfg.mrdrive.package != null;
+                message = "programs.quickshell-config.mrdrive.enable needs programs.quickshell-config.mrdrive.package, or the mrdrive Home Manager module.";
+              }
+            ];
+
             home.packages = [ cfg.package ];
           };
         };

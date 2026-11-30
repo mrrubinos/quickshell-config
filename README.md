@@ -74,10 +74,12 @@ This configuration is packaged as a Nix flake with:
 
 - **`packages.<system>.default`** — no-arg build of the configuration.
 - **`lib.<system>.mkQuickshellConfig`** — factory taking
-  `{ commandsPath?, sessionCommandsPath?, interactiveCommandsPath?, excludedAppsPath?, stylix? }`
-  for downstream consumers.
+  `{ commandsPath?, sessionCommandsPath?, interactiveCommandsPath?, excludedAppsPath?, stylix?, mrdrivePackage? }`
+  for downstream consumers. A non-null `mrdrivePackage` turns on the mrdrive
+  sync status icon in the bar and puts the `mrdrive` client on the `PATH` of the shell.
 - **`homeManagerModules.default`** — home-manager module exposing
-  `programs.quickshell-config.{enable,commandsPath,sessionCommandsPath,interactiveCommandsPath,excludedAppsPath,stylix}`,
+  `programs.quickshell-config.{enable,commandsPath,sessionCommandsPath,interactiveCommandsPath,excludedAppsPath,stylix,mrdrive.enable,mrdrive.package}`,
+  where `mrdrive.package` defaults to the package of the mrdrive Home Manager module,
   plus a read-only `package` for other modules to reference.
 - **`overlays.default`** — for system-wide availability.
 
