@@ -30,7 +30,7 @@ Singleton {
     }
 
     readonly property bool syncing: state === "syncing" || triggering
-    readonly property bool hasProblem: ["needs-auth", "needs-resync", "failed"].includes(state)
+    readonly property bool hasProblem: isProblem(state)
     readonly property int conflictCount: folders.reduce((n, f) => n + (f.conflicts?.length ?? 0), 0)
 
     readonly property string statusIcon: ({
@@ -43,7 +43,7 @@ Singleton {
             "stopped": "cloud_off"
         })[state]
 
-    readonly property string statusText: ({
+    readonly property var stateLabels: ({
             "needs-auth": qsTr("Needs login"),
             "needs-resync": qsTr("Needs resync"),
             "failed": qsTr("Sync failed"),
@@ -51,7 +51,13 @@ Singleton {
             "starting": qsTr("Starting"),
             "idle": qsTr("Up to date"),
             "stopped": qsTr("Daemon not running")
-        })[state]
+        })
+
+    readonly property string statusText: stateLabels[state]
+
+    function isProblem(folderState: string): bool {
+        return ["needs-auth", "needs-resync", "failed"].includes(folderState);
+    }
 
     function trigger(names: var): void {
         if (!root.enabled || root.triggering)
@@ -101,7 +107,20 @@ Singleton {
 
     onPidChanged: root.checkDaemon()
 
+    onErrorMessageChanged: {
+        if (root.errorMessage !== "")
+            errorTimer.restart();
+    }
+
     Component.onCompleted: root.start()
+
+    Timer {
+        id: errorTimer
+
+        interval: 10000
+
+        onTriggered: root.errorMessage = ""
+    }
 
     Timer {
         id: restartTimer
